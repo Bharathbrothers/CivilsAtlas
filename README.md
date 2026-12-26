@@ -1,5 +1,8 @@
 # CivilsAtlas — GitHub Pages Deployment
 
+Credits to Nickel sheets and Hashin Toppers for Public Data, Institutions for making copies available and to all the respective Toppers over the years.
+
+
 This folder is the **exact same CivilsAtlas React application** compiled into a 100% static, zero-server bundle ready for **GitHub Pages** (identical landing page, images, hamburger menu, Mock & Brainstorm Studio, Toppers Archive, GS Bank, Essay Sheet, Optionals & Sociology with Theme / Sub-theme / Topic filters, Prelims PYQs, and Google Sheets progress sync).
 
 ## Publish on GitHub Pages in 2 Minutes
