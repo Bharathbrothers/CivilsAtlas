@@ -1,0 +1,51 @@
+name: Deploy CivilsAtlas to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject PDF_PROXY_URL secret into deployed bundle
+        env:
+          PDF_PROXY_URL: ${{ secrets.PDF_PROXY_URL }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const url = (process.env.PDF_PROXY_URL || "").trim().replace(/\/+$/, "");
+            if (!url) { console.log("PDF_PROXY_URL secret not set, skipping."); process.exit(0); }
+            const dir = "assets";
+            const file = fs.readdirSync(dir).find(f => f.startsWith("index-") && f.endsWith(".js"));
+            if (!file) throw new Error("assets/index-*.js not found");
+            const p = path.join(dir, file);
+            const src = fs.readFileSync(p, "utf8");
+            const rx = /(civilsatlas-pdf-proxy-url[\s\S]{0,400}?catch\{\}return)(?:``|""|\x27\x27)\}/;
+            if (!rx.test(src)) throw new Error("Proxy placeholder not found in " + p);
+            fs.writeFileSync(p, src.replace(rx, "$1" + JSON.stringify(url) + "}"));
+            console.log("Injected PDF_PROXY_URL into", p);
+          '
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
